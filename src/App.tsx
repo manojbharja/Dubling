@@ -61,10 +61,22 @@ function parseInitialClientNav(): { section: UserSection; treasuryTab: 'deposit'
   return { section, treasuryTab };
 }
 
-export default function App() {
-  const [route, setRoute] = useState<'client' | 'admin'>(() =>
-    window.location.pathname.startsWith('/admin') ? 'admin' : 'client',
+function isAdminLocation(): boolean {
+  const p = window.location.pathname.toLowerCase();
+  const q = new URLSearchParams(window.location.search);
+  const h = window.location.hash.toLowerCase();
+  return (
+    p === '/admin' ||
+    p.startsWith('/admin/') ||
+    p === '/admin.html' ||
+    q.get('page') === 'admin' ||
+    q.has('admin') ||
+    h.startsWith('#/admin')
   );
+}
+
+export default function App() {
+  const [route, setRoute] = useState<'client' | 'admin'>(() => (isAdminLocation() ? 'admin' : 'client'));
   const [settings, setSettings] = useState<PublicSettings>(DEFAULT_SETTINGS);
   const [theme, setTheme] = useState<ThemeMode>(() => getSavedUserTheme() || 'vip_dark');
   const [user, setUser] = useState<User | null>(null);
@@ -150,7 +162,7 @@ export default function App() {
 
   useEffect(() => {
     if (!window.history.state || !window.history.state.route) {
-      const initRoute = window.location.pathname.startsWith('/admin') ? 'admin' : 'client';
+      const initRoute = isAdminLocation() ? 'admin' : 'client';
       const initNav = parseInitialClientNav();
       window.history.replaceState(
         { route: initRoute, section: initNav.section, treasuryTab: initNav.treasuryTab },
@@ -160,7 +172,7 @@ export default function App() {
     }
 
     const onPop = (ev: PopStateEvent) => {
-      const isAdmin = window.location.pathname.startsWith('/admin');
+      const isAdmin = isAdminLocation();
       setRoute(isAdmin ? 'admin' : 'client');
       if (!isAdmin) {
         const st = ev.state as { section?: UserSection; treasuryTab?: 'deposit' | 'withdrawal' } | null;

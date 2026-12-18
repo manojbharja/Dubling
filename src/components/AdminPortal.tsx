@@ -197,7 +197,12 @@ export function AdminPortal({
 
   useEffect(() => {
     const onPop = () => {
-      if (!window.location.pathname.startsWith('/admin')) return;
+      const p = window.location.pathname.toLowerCase();
+      const q = new URLSearchParams(window.location.search);
+      const h = window.location.hash.toLowerCase();
+      const isAdmin =
+        p === '/admin' || p.startsWith('/admin/') || p === '/admin.html' || q.get('page') === 'admin' || q.has('admin') || h.startsWith('#/admin');
+      if (!isAdmin) return;
       const valid: AdminTab[] = ['overview', 'requests', 'plans', 'users', 'payments', 'transactions', 'settings', 'cms', 'logs'];
       const st = window.history.state;
       const qTab = new URLSearchParams(window.location.search).get('tab') as AdminTab | null;
@@ -678,7 +683,10 @@ export function AdminPortal({
   const selectTab = (tabId: AdminTab) => {
     setMenuOpen(false);
     if (tabId !== activeTab) {
-      window.history.pushState({ route: 'admin', adminTab: tabId }, '', `/admin/?tab=${tabId}`);
+      const p = window.location.pathname.toLowerCase();
+      const targetUrl =
+        p.startsWith('/admin') && p !== '/admin.html' ? `/admin/?tab=${tabId}` : `/?page=admin&tab=${tabId}`;
+      window.history.pushState({ route: 'admin', adminTab: tabId }, '', targetUrl);
       setActiveTab(tabId);
     }
   };

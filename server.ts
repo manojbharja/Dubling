@@ -1595,9 +1595,16 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const indexHtml = path.join(distDir, 'index.html');
+    app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
+      res.sendFile(indexHtml);
+    });
     app.use(express.static(distDir));
+    app.all('/api/*', (_req, res) => {
+      res.status(404).json({ error: 'API endpoint not found.' });
+    });
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.sendFile(indexHtml);
     });
   }
 
