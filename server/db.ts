@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const dataDir = path.resolve(process.cwd(), 'data');
+const dataDir = process.env.VERCEL
+  ? path.join('/tmp', 'aurelian-data')
+  : path.resolve(process.cwd(), 'data');
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }

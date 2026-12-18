@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import { db, runTransaction, seedInitialData, settleMaturedInvestments } from './server/db.ts';
 import { getMarketData } from './server/market.ts';
 import {
@@ -24,23 +23,36 @@ import { DEFAULT_CMS_CONTENT } from './src/lib/cmsDefaults.ts';
 dotenv.config();
 seedInitialData();
 settleMaturedInvestments();
-setInterval(() => {
-  try {
-    settleMaturedInvestments();
-  } catch {
-    // ignore transient scheduler tick error
-  }
-}, 15_000);
+if (!process.env.VERCEL) {
+  setInterval(() => {
+    try {
+      settleMaturedInvestments();
+    } catch {
+      // ignore transient scheduler tick error
+    }
+  }, 15_000);
+}
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '1mb' }));
 
-// Security headers for API responses
+let lastSettlementTick = Date.now();
+
+// Security headers & periodic settlement trigger for serverless environments
 app.use('/api', (_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  const now = Date.now();
+  if (now - lastSettlementTick > 10_000) {
+    lastSettlementTick = now;
+    try {
+      settleMaturedInvestments();
+    } catch {
+      // ignore transient tick error
+    }
+  }
   next();
 });
 
@@ -1587,6 +1599,10 @@ app.post('/api/admin/save-settings', (req, res) => {
   res.json({ message: 'Website settings saved.' });
 });
 
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 // ========================
 // VITE / STATIC SPA SERVING
 // ========================
@@ -1594,6 +1610,7 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(process.cwd(), 'dist/index.html'));
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1606,9 +1623,6 @@ async function startServer() {
       res.sendFile(indexHtml);
     });
     app.use(express.static(distDir));
-    app.all('/api/*', (_req, res) => {
-      res.status(404).json({ error: 'API endpoint not found.' });
-    });
     app.get('*', (_req, res) => {
       res.sendFile(indexHtml);
     });
@@ -1620,4 +1634,9 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export { app };
+export default app;
