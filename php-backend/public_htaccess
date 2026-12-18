@@ -1,5 +1,5 @@
 # Place inside public_html/.htaccess on cPanel hosting alongside built React dist/ files and /api/ PHP folder
-Options -Indexes
+Options -Indexes -MultiViews
 ServerSignature Off
 
 <FilesMatch "\.(env|sql|log|json|lock|md)$">
@@ -17,11 +17,11 @@ ServerSignature Off
   RewriteBase /
 
   # Route /api/* requests cleanly to PHP REST API files
-  RewriteRule ^api/auth/([a-z0-9-]+)$ api/auth.php?action=$1 [QSA,L]
-  RewriteRule ^api/dashboard/([a-z0-9-]+)$ api/dashboard.php?action=$1 [QSA,L]
-  RewriteRule ^api/admin/([a-z0-9-]+)$ api/admin.php?action=$1 [QSA,L]
-  RewriteRule ^api/withdrawals/([a-z0-9-]+)$ api/withdrawals.php?action=$1 [QSA,L]
-  RewriteRule ^api/(market|deposits|withdrawals|investments|kyc)$ api/$1.php [QSA,L]
+  RewriteRule ^api/auth/([a-z0-9-]+)/?$ api/auth.php?action=$1 [QSA,L]
+  RewriteRule ^api/dashboard/([a-z0-9-]+)/?$ api/dashboard.php?action=$1 [QSA,L]
+  RewriteRule ^api/admin/([a-z0-9-]+)/?$ api/admin.php?action=$1 [QSA,L]
+  RewriteRule ^api/withdrawals/([a-z0-9-]+)/?$ api/withdrawals.php?action=$1 [QSA,L]
+  RewriteRule ^api/(market|deposits|withdrawals|investments|kyc)/?$ api/$1.php [QSA,L]
 
   # Ensure /admin and /admin/* always serve the SPA entry cleanly
   RewriteRule ^admin(/.*)?$ index.html [L]

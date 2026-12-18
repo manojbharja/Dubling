@@ -176,6 +176,12 @@ app.post('/api/auth/register', rateLimitMiddleware('register', 12, 300_000), (re
       balance: 0,
       status: 'active',
       kyc_status: 'unverified',
+      withdrawal_fee_status: 'none',
+      saved_payout_method_id: null,
+      saved_bank_name: '',
+      saved_account_holder: '',
+      saved_account_number: '',
+      saved_routing_ifsc: '',
     },
   });
 });
@@ -1608,8 +1614,9 @@ async function startServer() {
     });
   }
 
-  app.listen(3000, '0.0.0.0', () => {
-    console.log('Aurelian Markets server listening on port 3000');
+  const port = Number(process.env.PORT || 3000);
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`Aurelian Markets server listening on port ${port}`);
   });
 }
 

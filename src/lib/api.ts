@@ -56,7 +56,11 @@ async function request<T>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(data?.error || `Request failed (${res.status})`, res.status, data?.code);
+    const fallback =
+      res.status === 404 && path.startsWith('/api/')
+        ? 'Backend API not reachable (404). Make sure Node server.ts (or cPanel /api/*.php + .htaccess) is running.'
+        : `Request failed (${res.status})`;
+    throw new ApiError(data?.error || fallback, res.status, data?.code);
   }
   return data as T;
 }

@@ -94,11 +94,12 @@ function validateMutationOriginAndCsrf(?string $expectedCsrf = null): void
     }
 
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? '');
+    $rawHost = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? '');
+    $host = trim(explode(',', $rawHost)[0]);
     if ($origin !== '') {
         $originHost = parse_url($origin, PHP_URL_HOST);
         $expectedHost = explode(':', $host)[0];
-        if ($originHost !== $expectedHost && !hash_equals(CORS_ALLOWED_ORIGIN, $origin)) {
+        if ($expectedHost !== '' && $originHost !== $expectedHost && !hash_equals(CORS_ALLOWED_ORIGIN, $origin)) {
             jsonResponse(['error' => 'Invalid request origin'], 403);
         }
     }

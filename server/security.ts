@@ -123,7 +123,8 @@ export function rateLimitMiddleware(prefix: string, maxRequests = 20, windowMs =
 export function validateOriginAndCsrf(req: Request, expectedCsrf: string | null, viaBearer: boolean): string | null {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return null;
   const origin = req.headers.origin;
-  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host || '';
+  const rawHost = (req.headers['x-forwarded-host'] as string) || req.headers.host || '';
+  const host = rawHost.split(',')[0].trim();
   if (origin) {
     try {
       const originHost = new URL(origin).host;

@@ -141,8 +141,9 @@ export function AdminPortal({
       try {
         const boot = await api.get<{ needs_setup: boolean }>('/api/admin/bootstrap-status', 'public');
         setNeedsSetup(boot.needs_setup);
-      } catch {
+      } catch (err) {
         setNeedsSetup(false);
+        setAuthError(err instanceof Error ? err.message : 'Unable to reach admin backend API.');
       }
     } finally {
       setCheckingAuth(false);
