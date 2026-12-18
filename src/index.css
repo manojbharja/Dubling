@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  html[data-theme="vip_dark"] {
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --bg-page: #070B14;
+    --bg-sidebar: #0A0F1C;
+    --bg-card: #0D1526;
+    --bg-card-alt: #0B1221;
+    --bg-elevated: #0E172A;
+    --bg-input: #060913;
+    --border-subtle: #1E293B;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-gold: #FCD34D;
+    --accent-emerald: #34D399;
+    --scroll-track: #070B14;
+    --scroll-thumb: #1E293B;
+  }
+
+  html[data-theme="vip_white"] {
+    --bg-page: #F3F6FA;
+    --bg-sidebar: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-alt: #F8FAFC;
+    --bg-elevated: #FFFFFF;
+    --bg-input: #F8FAFC;
+    --border-subtle: #DCE3EE;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent-gold: #B45309;
+    --accent-emerald: #059669;
+    --scroll-track: #EEF2F7;
+    --scroll-thumb: #CBD5E1;
+  }
+
+  html[data-theme="royal_emerald"] {
+    --bg-page: #04110D;
+    --bg-sidebar: #061812;
+    --bg-card: #082018;
+    --bg-card-alt: #071A14;
+    --bg-elevated: #0B291F;
+    --bg-input: #030D0A;
+    --border-subtle: #133B2E;
+    --text-primary: #F0FDF4;
+    --text-secondary: #A7C4B8;
+    --text-muted: #6B9483;
+    --accent-gold: #FBBF24;
+    --accent-emerald: #34D399;
+    --scroll-track: #04110D;
+    --scroll-thumb: #133B2E;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom scrollbar matching active theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

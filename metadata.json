@@ -1,0 +1,6 @@
+{
+  "name": "Aurelian Markets",
+  "description": "Institutional investment, live market charting, treasury deposits and withdrawals, and full-stack administration platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,32 @@
+# Place inside public_html/.htaccess on cPanel hosting alongside built React dist/ files and /api/ PHP folder
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "\.(env|sql|log|json|lock|md)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Route /api/* requests cleanly to PHP REST API files
+  RewriteRule ^api/auth/([a-z0-9-]+)$ api/auth.php?action=$1 [QSA,L]
+  RewriteRule ^api/dashboard/([a-z0-9-]+)$ api/dashboard.php?action=$1 [QSA,L]
+  RewriteRule ^api/admin/([a-z0-9-]+)$ api/admin.php?action=$1 [QSA,L]
+  RewriteRule ^api/(market|deposits|withdrawals|investments|kyc)$ api/$1.php [QSA,L]
+
+  # Serve existing static files directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # SPA fallback for React Router (/admin, /dashboard, etc.)
+  RewriteRule ^ index.html [L]
+</IfModule>
